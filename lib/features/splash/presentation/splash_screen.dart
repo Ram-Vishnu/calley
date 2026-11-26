@@ -24,12 +24,16 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   Future<void> _navigateToNextScreen() async {
-    await Future.delayed(const Duration(milliseconds: 2400));
+    // Start storage loading in parallel with splash animation
+    final prefsFuture = PrefsService.getInstance();
+    final tokenFuture = SecureStorageService().getToken();
+    final delayFuture = Future.delayed(const Duration(milliseconds: 900));
+
+    final results = await Future.wait([prefsFuture, tokenFuture, delayFuture]);
     if (!mounted) return;
 
-    final prefs = await PrefsService.getInstance();
-    final secureStorage = SecureStorageService();
-    final token = await secureStorage.getToken();
+    final prefs = results[0] as PrefsService;
+    final token = results[1] as String?;
     final isLoggedIn = token != null && token.isNotEmpty;
     final isFirstLaunch = prefs.isFirstLaunch();
 
@@ -82,10 +86,10 @@ class _SplashScreenState extends State<SplashScreen> {
                   )
                       .animate()
                       .scale(
-                        duration: const Duration(milliseconds: 700),
+                        duration: const Duration(milliseconds: 500),
                         curve: Curves.easeOutBack,
                       )
-                      .fadeIn(duration: const Duration(milliseconds: 500)),
+                      .fadeIn(duration: const Duration(milliseconds: 350)),
                   const SizedBox(height: 20),
                   Text(
                     'CALLEY',
@@ -93,7 +97,7 @@ class _SplashScreenState extends State<SplashScreen> {
                       fontWeight: FontWeight.w900,
                       letterSpacing: 2.0,
                     ),
-                  ).animate().fadeIn(delay: const Duration(milliseconds: 200)),
+                  ).animate().fadeIn(delay: const Duration(milliseconds: 150)),
                   const SizedBox(height: 4),
                   Text(
                     'Automatic Call Dialer',
@@ -101,7 +105,7 @@ class _SplashScreenState extends State<SplashScreen> {
                       fontWeight: FontWeight.w600,
                       letterSpacing: 0.8,
                     ),
-                  ).animate().fadeIn(delay: const Duration(milliseconds: 300)),
+                  ).animate().fadeIn(delay: const Duration(milliseconds: 200)),
                   const SizedBox(height: 36),
                   SizedBox(
                     width: 150,
@@ -111,7 +115,7 @@ class _SplashScreenState extends State<SplashScreen> {
                       minHeight: 4,
                       borderRadius: BorderRadius.circular(2),
                     ),
-                  ).animate().fadeIn(delay: const Duration(milliseconds: 400)),
+                  ).animate().fadeIn(delay: const Duration(milliseconds: 250)),
                 ],
               ),
             ),
@@ -123,7 +127,7 @@ class _SplashScreenState extends State<SplashScreen> {
                 'Version 1.0.1.52',
                 style: AppTextStyles.bodySmall(colors.textSecondary),
                 textAlign: TextAlign.center,
-              ).animate().fadeIn(delay: const Duration(milliseconds: 600)),
+              ).animate().fadeIn(delay: const Duration(milliseconds: 300)),
             ),
           ],
         ),
